@@ -6,7 +6,7 @@ import subprocess
 import secrets
 
 ROOT = Path(__file__).resolve().parent
-BASE = 'hdfs://namenode:8020/user/root/module4'
+BASE = 'hdfs://namenode:8020/user/root/module5'
 
 
 def dc(*args, capture=False, timeout=1800):
@@ -38,11 +38,11 @@ def check_cluster():
 
 
 def verify():
-    parts = beeline('SHOW PARTITIONS spark_hw.daily_sales;', capture=True).stdout
+    parts = beeline('SHOW PARTITIONS spark_hw5.daily_sales;', capture=True).stdout
     if set(parts.strip().splitlines()) != {'dt=2026-10-22', 'dt=2026-10-23'}:
         raise RuntimeError(f'Unexpected partitions: {parts}')
     rows = beeline('SELECT dt, product, total_quantity, revenue '
-                   'FROM spark_hw.daily_sales ORDER BY dt, product;', capture=True).stdout
+                   'FROM spark_hw5.daily_sales ORDER BY dt, product;', capture=True).stdout
     expected = ['2026-10-22\tbook\t2\t1000.00', '2026-10-22\tpen\t5\t200.00',
                 '2026-10-23\tbook\t1\t500.00', '2026-10-23\tnotebook\t3\t360.00']
     if rows.strip().splitlines() != expected:
@@ -86,9 +86,9 @@ def main():
         spark('hdfs', 'dfsadmin', '-safemode', 'wait')
         spark('hdfs', 'dfs', '-mkdir', '-p', '/user/hive/warehouse', '/tmp')
         dc('up', '-d', '--wait', '--wait-timeout', '600')
-        run()
+        print("Infrastructure ready. Run python flow.py")
     elif action == 'run':
-        run()
+        print("Infrastructure ready. Run python flow.py")
     elif action == 'verify':
         verify()
     elif action == 'down':
